@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Admin | Joki by Hann</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090a0f;--panel:#13151e;--panel2:#1b1e2b;--line:#2b2f40;--fire:#ff6a13;--gold:#ffc21a;--ice:#eef1f8;--mute:#98a0b8;--ok:#3ddc84;--display:'Teko',Impact,sans-serif;--body:'Barlow',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ice);font:400 16px/1.5 var(--body)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 60px}
+header{position:sticky;top:0;z-index:5;background:rgba(9,10,15,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding-bottom:0}
+header h1{font-size:30px;letter-spacing:.06em}header h1 em{font-style:normal;color:var(--fire)}
+.btn{border:0;cursor:pointer;font:700 19px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;padding:11px 18px;color:#1a0d00;background:linear-gradient(180deg,var(--gold),var(--fire))}
+.btn.ghost{background:transparent;color:var(--ice);box-shadow:inset 0 0 0 2px var(--line)}.btn.ghost:hover{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.btn.red{background:transparent;color:#ff8a9b;box-shadow:inset 0 0 0 2px #5a2a34}.btn:disabled{opacity:.5;cursor:wait}
+input,select{width:100%;background:#0c0e15;color:var(--ice);border:1px solid var(--line);border-left:3px solid var(--fire);padding:11px 12px;font:500 16px/1.3 var(--body);border-radius:0}
+input:focus,select:focus{outline:0;border-color:var(--gold)}
+label{display:block;font:600 16px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:18px}
+#login{max-width:380px;margin:60px auto}#login h2{font-size:34px;color:var(--gold);margin-bottom:14px}
+.err{color:#ff8a9b;font-size:14px;min-height:20px;margin-top:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}.bar input{max-width:260px}
+.chip{border:1px solid var(--line);background:#0c0e15;color:var(--mute);padding:9px 14px;font:600 18px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -3px 0 var(--fire)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.stats div{background:var(--panel);border:1px solid var(--line);padding:12px;text-align:center;font:600 18px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.stats b{display:block;font-size:34px;color:var(--ice)}
+.ord{margin-bottom:14px;border-left:4px solid var(--line)}.ord.s0{border-left-color:#6b7188}.ord.s1{border-left-color:var(--fire)}.ord.s2{border-left-color:var(--ok)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.code{font:700 38px/1 var(--display);font-style:italic;color:var(--gold);letter-spacing:.06em;cursor:pointer}.tot{font:700 30px/1 var(--display);color:var(--ice)}
+.time{color:var(--mute);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin:12px 0;font-size:15px}.grid span{color:var(--mute)}.grid b{font-weight:600}
+.ctl{display:grid;grid-template-columns:140px 1fr 1.6fr;gap:10px;margin-top:10px}.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+@media (max-width:700px){.ctl{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:10px 18px;font:600 18px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .2s}#toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Panel <em>Admin</em></h1><button class="btn ghost" id="out" hidden>Keluar</button></div></header>
+<div class="wrap">
+  <form id="login" class="card" autocomplete="off">
+    <h2>Masuk</h2>
+    <label for="pw">Password admin</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn" style="margin-top:6px" type="submit">Masuk</button>
+  </form>
+  <main id="app" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="bar" id="bar">
+      <button class="chip on" data-f="all" type="button">Semua</button><button class="chip" data-f="0" type="button">Antri</button><button class="chip" data-f="1" type="button">Dikerjakan</button><button class="chip" data-f="2" type="button">Selesai</button>
+      <input id="q" type="search" placeholder="Cari kode / nickname / UID" aria-label="Cari order">
+      <button class="btn ghost" id="refresh" type="button">Muat ulang</button>
+    </div>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id), KEY='hj-admin', ST=['Antri','Dikerjakan','Selesai'];
+let pw=sessionStorage.getItem(KEY)||'', orders=[], filter='all', q='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const fd=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+async function api(body){
+  const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+pw},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||'Gagal');e.status=r.status;throw e}
+  return j;
+}
+function show(on){$('login').hidden=on;$('app').hidden=!on;$('out').hidden=!on}
+async function load(silent){
+  try{orders=(await api({action:'list'})).orders;show(true);render()}
+  catch(e){
+    if(e.status===401||e.status===429||e.status===503){sessionStorage.removeItem(KEY);pw='';show(false);$('lerr').textContent=e.message}
+    else if(!silent)toast(e.message||'Gagal memuat');
+  }
+}
+function render(){
+  const c=[0,0,0];orders.forEach(o=>c[o.stage]++);
+  $('stats').innerHTML=`<div><b>${orders.length}</b>Total</div><div><b>${c[0]}</b>Antri</div><div><b>${c[1]}</b>Dikerjakan</div><div><b>${c[2]}</b>Selesai</div>`;
+  const k=q.toLowerCase();
+  const rows=orders.filter(o=>(filter==='all'||o.stage===+filter)&&(!k||[o.code,o.nick,o.uid].join(' ').toLowerCase().includes(k)));
+  $('list').innerHTML=rows.length?rows.map(o=>`<article class="card ord s${o.stage}" data-c="${esc(o.code)}">
+    <div class="top"><span class="code" title="Klik untuk salin" data-copy="${esc(o.code)}">${esc(o.code)}</span><span class="tot">${rp(o.total)}</span></div>
+    <p class="time">Masuk ${fd(o.ts)} · update ${fd(o.updated)}</p>
+    <div class="grid">
+      <div><span>Nickname</span><br><b>${esc(o.nick)}</b></div><div><span>UID</span><br><b data-copy="${esc(o.uid)}" style="cursor:pointer">${esc(o.uid)}</b></div>
+      <div><span>Mode</span><br><b>${esc(o.mode)} · ${esc(o.spd)}</b></div><div><span>Rank</span><br><b>${esc(o.from)} » ${esc(o.to)}</b></div>
+      <div><span>Tambahan</span><br><b>${o.addons&&o.addons.length?esc(o.addons.join(', ')):'-'}</b></div><div><span>Promo</span><br><b>${esc(o.promo)||'-'}</b></div>
+      <div><span>Bayar via</span><br><b>${esc(o.pay)}</b></div><div><span>Admin dipilih</span><br><b>${esc(o.admin)}</b></div>
+      <div><span>Jam main</span><br><b>${esc(o.jam)||'-'}</b></div><div><span>Catatan pembeli</span><br><b>${esc(o.cat)||'-'}</b></div>
+    </div>
+    <div class="ctl">
+      <div><label>Status</label><select class="f-st">${ST.map((t,i)=>`<option value="${i}"${i===o.stage?' selected':''}>${t}</option>`).join('')}</select></div>
+      <div><label>Rank sekarang</label><input class="f-now" maxlength="30" value="${esc(o.now)}" placeholder="contoh: Gold IV"></div>
+      <div><label>Catatan untuk pembeli</label><input class="f-note" maxlength="200" value="${esc(o.note)}" placeholder="tampil di halaman Cek Order"></div>
+    </div>
+    <div class="acts"><button class="btn" data-a="save" type="button">Simpan</button><button class="btn ghost" data-a="done" type="button">Tandai selesai</button><button class="btn red" data-a="del" type="button">Hapus</button></div>
+  </article>`).join(''):'<p class="card" style="color:var(--mute)">Belum ada order.</p>';
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value;$('pw').value='';$('lerr').textContent='';sessionStorage.setItem(KEY,pw);load()});
+$('out').addEventListener('click',()=>{sessionStorage.removeItem(KEY);pw='';orders=[];show(false)});
+$('refresh').addEventListener('click',()=>load());
+$('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('bar').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()});
+$('list').addEventListener('click',async e=>{
+  const cp=e.target.closest('[data-copy]');
+  if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast('Tersalin')}catch(_){}return}
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const card=b.closest('.ord'), code=card.dataset.c;
+  if(b.dataset.a==='del'){if(!confirm('Hapus order '+code+'?'))return;
+    try{await api({action:'delete',code});orders=orders.filter(o=>o.code!==code);render();toast('Terhapus')}catch(er){toast(er.message)}return}
+  if(b.dataset.a==='done')card.querySelector('.f-st').value='2';
+  b.disabled=true;
+  try{
+    const j=await api({action:'update',code,stage:card.querySelector('.f-st').value,now:card.querySelector('.f-now').value,note:card.querySelector('.f-note').value});
+    orders=orders.map(o=>o.code===code?j.order:o);render();toast('Tersimpan')
+  }catch(er){toast(er.message);b.disabled=false}
+});
+setInterval(()=>{if(!$('app').hidden&&!document.hidden&&!(document.activeElement&&document.activeElement.closest('#list')))load(true)},30000);
+if(pw)load();
+</script>
+</body>
+</html>

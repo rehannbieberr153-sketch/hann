@@ -1,0 +1,8 @@
+SETUP SINGKAT (sekali saja)
+1. Upload SEMUA isi folder ini ke repository GitHub (termasuk folder api dan lib).
+2. Di Vercel: Add New > Project > pilih repository > Deploy.
+3. Di project Vercel: tab Storage > Create/Connect "Upstash Redis" (gratis) > Connect to Project.
+4. Settings > Environment Variables > tambah ADMIN_PASSWORD = password pilihanmu.
+5. Deployments > titik tiga > Redeploy (supaya pengaturan baru terbaca).
+6. Panel admin ada di: alamat-webmu/panel
+7. Ganti jokibyhann.vercel.app di index.html (tag og:url dan og:image) dengan alamat webmu.
